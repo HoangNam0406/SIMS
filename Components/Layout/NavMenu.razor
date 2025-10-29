@@ -1,0 +1,113 @@
+﻿@implements IDisposable
+
+@inject NavigationManager NavigationManager
+
+<!-- TOP NAVBAR -->
+<div class="top-row ps-3 navbar navbar-dark shadow-sm bg-gradient"
+     style="background: linear-gradient(90deg, #11998e, #20c997);">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold text-white" href="">SIMS</a>
+    </div>
+</div>
+
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+<div class="nav-scrollable min-vh-100 text-white bg-gradient"
+     style="background: linear-gradient(180deg, #0d47a1, #1565c0);"
+     onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="flex-column pt-3">
+        <div class="nav-item px-3">
+            <NavLink class="nav-link text-white fw-medium d-flex align-items-center" href="" Match="NavLinkMatch.All">
+                <span class="bi bi-house-fill me-2 fs-5" aria-hidden="true"></span>
+                <span>Home</span>
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link text-white fw-medium d-flex align-items-center" href="departments">
+                <span class="bi bi-building me-2 fs-5" aria-hidden="true"></span>
+                <span>Departments</span>
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link text-white fw-medium d-flex align-items-center" href="auth">
+                <span class="bi bi-shield-lock-fill me-2 fs-5" aria-hidden="true"></span>
+                <span>Auth Required</span>
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link text-white fw-medium d-flex align-items-center" href="semesters">
+                <span class="bi bi-calendar3 me-2 fs-5" aria-hidden="true"></span>
+                <span>Semesters</span>
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link text-white fw-medium d-flex align-items-center" href="subjects">
+                <span class="bi bi-book-fill me-2 fs-5" aria-hidden="true"></span>
+                <span>Subjects</span>
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link text-white fw-medium d-flex align-items-center" href="majors">
+                <span class="bi bi-book-fill me-2 fs-5" aria-hidden="true"></span>
+                <span>Major</span>
+            </NavLink>
+        </div>
+
+        <AuthorizeView>
+            <Authorized>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link text-white fw-medium d-flex align-items-center" href="Account/Manage">
+                        <span class="bi bi-person-circle me-2 fs-5" aria-hidden="true"></span>
+                        <span>@context.User.Identity?.Name</span>
+                    </NavLink>
+                </div>
+                <div class="nav-item px-3">
+                    <form action="Account/Logout" method="post" class="m-0 p-0">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="ReturnUrl" value="@currentUrl" />
+                        <button type="submit" class="nav-link text-white fw-medium d-flex align-items-center btn btn-link p-0">
+                            <span class="bi bi-box-arrow-right me-2 fs-5" aria-hidden="true"></span>
+                            <span>Logout</span>
+                        </button>
+                    </form>
+                </div>
+            </Authorized>
+            <NotAuthorized>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link d-flex align-items-center" href="Account/Register">
+                        <span class="bi bi-person-plus-fill me-2 fs-5" aria-hidden="true"></span>
+                        <span>Register</span>
+                    </NavLink>
+                </div>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link d-flex align-items-center" href="Account/Login">
+                        <span class="bi bi-box-arrow-in-right me-2 fs-5" aria-hidden="true"></span>
+                        <span>Login</span>
+                    </NavLink>
+                </div>
+            </NotAuthorized>
+        </AuthorizeView>
+    </nav>
+</div>
+
+@code {
+    private string? currentUrl;
+
+    protected override void OnInitialized()
+    {
+        currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+        NavigationManager.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        NavigationManager.LocationChanged -= OnLocationChanged;
+    }
+}

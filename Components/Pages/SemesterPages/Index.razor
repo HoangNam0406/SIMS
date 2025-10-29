@@ -1,0 +1,44 @@
+﻿@page "/semesters"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using SIMS.Data
+@using SIMS.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<SIMS.Data.ApplicationDbContext> DbFactory
+
+<PageTitle>Semesters</PageTitle>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Semesters</h2>
+        <a href="semesters/create" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"> </i> Create Semesters
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <QuickGrid Class="table table-striped table-bordered align-middle" Items="context.Semesters">
+            <PropertyColumn Title="Name" Property="semester => semester.Name" />
+
+            <TemplateColumn Title="Actions" Context="semester">
+                <div class="btn-group btn-group-sm" role="group">
+                    <a href="@($"semesters/edit?id={semester.Id}")" class="btn btn-outline-secondary btn-sm mx-2"><i class="bi bi-pencil me-1"</i>Edit</a>
+                    <a href="@($"semesters/details?id={semester.Id}")" class="btn btn-outline-info btn-sm mx-2"><i class="bi bi-plus-circle me-1"</i>Details</a>
+                    <a href="@($"semesters/delete?id={semester.Id}")" class="btn btn-outline-danger btn-sm mx-2"><i class="bi bi-trash me-1"</i>Delete</a>
+                </div>
+            </TemplateColumn>
+        </QuickGrid>
+    </div>
+</div>
+
+
+@code {
+    private ApplicationDbContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}
