@@ -1,0 +1,77 @@
+﻿@page "/courses/create"
+@using Microsoft.EntityFrameworkCore
+@using SIMS.Data
+@inject IDbContextFactory<SIMS.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Course</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="Course" OnValidSubmit="AddCourse" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="name" class="form-label">Name:</label> 
+                <InputText id="name" @bind-Value="Course.Name" class="form-control" /> 
+                <ValidationMessage For="() => Course.Name" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="subjectId" class="form-label">Subject Name:</label>
+                <InputSelect id="subjectId" @bind-Value="Course.SubjectID" class="form-select">
+                    <option value="">-- Select Subject Name --</option>
+                    @foreach (var subject in DbFactory.CreateDbContext().Subjects)
+                    {
+                        <option value="@subject.Id">@subject.Name</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="() => Course.SubjectID" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label for="semesterId" class="form-label">Semester Name:</label>
+                <InputSelect id="semesterId" @bind-Value="Course.Semester" class="form-select">
+                    <option value="">-- Select Semester --</option>
+                    @foreach (var semester in DbFactory.CreateDbContext().Semesters)
+                    {
+                        <option value="@semester.Id">@semester.Name</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="() => Course.SubjectID" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label for="lectureId" class="form-label">Lecture Name:</label>
+                <InputSelect id="lectureId" @bind-Value="Course.Lecture" class="form-select">
+                    <option value="">-- Select Lecture --</option>
+                    @foreach (var lecture in DbFactory.CreateDbContext().Courses)
+                    {
+                        <option value="@lecture.Id">@lecture.Name</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="() => Course.SubjectID" class="text-danger" />
+            </div>
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/courses">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private Course Course { get; set; } = new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddCourse()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Courses.Add(Course);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/courses");
+    }
+}

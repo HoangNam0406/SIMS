@@ -12,5 +12,7 @@ namespace SIMS.Data
         public DbSet<Subject> Subjects { get; set; } = null;
 
         public DbSet<Major> Majors { get; set; } = null;
+
+        public DbSet<Course> Courses { get; set; } = null;
     }
 }
